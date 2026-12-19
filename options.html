@@ -1,0 +1,31 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Immich Saver + Scanly – Settings</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="page">
+<h1>Settings</h1>
+<label>Immich server URL
+<input id="serverUrl" placeholder="http://192.168.1.20:2283">
+<small>The address you open Immich at in this browser. Use the final address (no redirects).</small>
+</label>
+<label>API key
+<input id="apiKey" type="password" placeholder="Immich → Account Settings → API Keys">
+<small>Needs at least: asset.upload, asset.read, asset.view, asset.download, asset.update, album.read, albumAsset.create, user.read, tag.read, tag.create, tag.asset (or "all").</small>
+</label>
+<div class="row">
+<button id="test">Test connection</button>
+<span id="status"></span>
+</div>
+<label>Add uploads to album
+<select id="albumId"><option value="">— none —</option></select>
+</label>
+<label class="check"><input id="saveSourceUrl" type="checkbox"> Put the source page URL in the photo's description</label>
+<label class="check"><input id="askTags" type="checkbox"> Ask for tags when uploading</label>
+<label class="check"><input id="pngToJpg" type="checkbox"> Convert PNG and BMP images to JPG (90% quality) before uploading</label>
+<div class="row"><button id="save" class="primary">Save</button><span id="saved"></span></div>
+<script type="module" src="options.js"></script>
+</body>
+</html>

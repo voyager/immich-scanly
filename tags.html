@@ -1,0 +1,35 @@
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>Upload to Immich</title><link rel="stylesheet" href="style.css"></head>
+<body class="tagwin landscape">
+<div class="stage">
+<div class="photo"><img id="preview" alt=""><video id="videoPreview" muted loop autoplay playsinline hidden></video>
+<button id="includeBtn" type="button" hidden></button></div>
+<div id="stripBar" hidden>
+<div class="stripHead"><span id="stripCount"></span><button id="selAll" type="button">All</button><button id="selNone" type="button">None</button><span id="scanStatus"></span></div>
+<div id="strip"></div>
+</div>
+</div>
+<div class="panel">
+<div id="status" class="pending">Finding the full-size image…</div>
+<div id="progress" hidden><div id="progressFill"></div></div>
+<div id="fileinfo"></div>
+<div id="choice" hidden>
+<div class="choice-q">Upload which one?</div>
+<button id="pickStill" type="button"></button>
+<button id="pickMoving" type="button"></button>
+</div>
+<input id="nameInput" placeholder="Name (optional)" autocomplete="off" autofocus>
+<label id="ownNameRow" class="own" hidden><input id="ownName" type="checkbox"> <span>Different name for this image</span></label>
+<div class="field">
+<input id="tagInput" placeholder="Tags, separated by spaces (e.g. aaa bbb ccc)" autocomplete="off">
+<ul id="suggest"></ul>
+</div>
+<label id="ownTagsRow" class="own" hidden><input id="ownTags" type="checkbox"> <span>Different tags for this image</span></label>
+<div id="namePreview"></div>
+<div class="risrow"><button id="risBtn" type="button" disabled>Find on the web (Scanly)</button><span id="risStatus"></span></div>
+<p class="hint" id="hint"></p>
+</div>
+<script type="module" src="tags.js"></script>
+</body>
+</html>
