@@ -1,4 +1,6 @@
-# Immich Saver + Scanly
+<p align="center"><img src="icons/icon.svg" width="112" height="112" alt="Immich Saver + Scanly icon"></p>
+
+<h1 align="center">Immich Saver + Scanly</h1>
 
 A browser extension for Chrome and Firefox that:
 
