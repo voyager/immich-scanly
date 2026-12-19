@@ -85,3 +85,5 @@ html:has(.tagwin), .tagwin { height: 100%; }
 .tagwin .cell .num:empty { display: none; }
 .tagwin .cell.drag { cursor: grabbing; transform: scale(1.08); z-index: 1; box-shadow: 0 4px 14px #000c; }
 .tagwin #strip { user-select: none; }
+.tagwin #settingsBtn { margin-left: auto; padding: 6px 4px; border: 0; background: none; color: #aaa; font-size: 12px; }
+.tagwin #settingsBtn:hover { color: #fff; text-decoration: underline; }

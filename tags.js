@@ -643,6 +643,11 @@ $('risBtn').addEventListener('click', async () => {
   risBusy = false; render();
 });
 
+$('settingsBtn').addEventListener('click', () => chrome.runtime.openOptionsPage());
+chrome.storage.onChanged.addListener(async (_changes, area) => { // use new settings without reopening the window
+  if (area === 'sync') Object.assign(settings, await getSettings());
+});
+
 // ---------- Input ----------
 
 const refocus = () => (nameInput.disabled ? input : nameInput).focus();

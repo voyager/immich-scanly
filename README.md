@@ -42,6 +42,7 @@ Plain JavaScript, no dependencies. Unofficial: not affiliated with Immich or Sca
 **Set up**
 1. In the extension's settings, enter your Immich address and an API key (Immich → Account Settings → API Keys). The
    settings page lists the permissions the key needs.
+   To open the settings later, click **Settings** in the upload window, or right-click the toolbar icon.
 2. Click **Test connection**, then **Save**, and allow access to websites if the browser asks.
 
 The extension needs access to all websites because the images you save can be on any of them. The address and key are kept
