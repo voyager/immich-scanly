@@ -7,6 +7,8 @@ A browser extension for Chrome and Firefox that:
 
 Plain JavaScript, no dependencies. Unofficial: not affiliated with Immich or Scanly.
 
+![The upload window in front of a web page, with the page's images as thumbnails](screenshots/overview.png)
+
 ## Features
 
 **Uploading to Immich**
@@ -25,6 +27,18 @@ Plain JavaScript, no dependencies. Unofficial: not affiliated with Immich or Sca
 - In the upload window: **Find on the web (Scanly)** searches for the image before you save it.
 - On your Immich server: right-click a photo, or open it and click the toolbar icon.
 - The image is sent to scanly.co only when you use one of these.
+
+## Screenshots
+
+| Different tags per image, with suggestions | Portrait images |
+|---|---|
+| ![Tag suggestions in the upload window](screenshots/tags-per-image.jpeg) | ![The upload window with a portrait image](screenshots/portrait.jpeg) |
+
+<details><summary>Settings</summary>
+
+![The settings page](screenshots/settings.png)
+
+</details>
 
 ## Install
 

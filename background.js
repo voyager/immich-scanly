@@ -66,7 +66,7 @@ chrome.storage.onChanged.addListener((changes) => { if (changes.serverUrl) { las
 // ---------- Actions ----------
 
 function notify(title, message) {
-  chrome.notifications.create({ type: 'basic', iconUrl: 'icon128.png', title, message: String(message).slice(0, 400) });
+  chrome.notifications.create({ type: 'basic', iconUrl: 'icons/icon128.png', title, message: String(message).slice(0, 400) });
 }
 
 function setBadge(text, color = '#4250af') {

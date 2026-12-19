@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Immich Saver + Scanly",
-  "version": "0.18.1",
+  "version": "0.18.2",
   "description": "Save web images to your Immich server, and find your Immich photos on the web with Scanly's reverse image search.",
   "minimum_chrome_version": "121",
   "browser_specific_settings": {
@@ -30,9 +30,9 @@
   },
   "action": {
     "default_icon": {
-      "16": "icon16.png",
-      "32": "icon32.png",
-      "48": "icon48.png"
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png",
+      "48": "icons/icon48.png"
     },
     "default_title": "Upload images from this page to Immich"
   },
@@ -41,10 +41,10 @@
     "open_in_tab": true
   },
   "icons": {
-    "16": "icon16.png",
-    "32": "icon32.png",
-    "48": "icon48.png",
-    "128": "icon128.png"
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
   },
   "content_security_policy": {
     "extension_pages": "script-src 'self'; object-src 'self'"

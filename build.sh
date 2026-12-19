@@ -3,7 +3,7 @@
 # Each package is also left unpacked (dist/public, dist/custom) for Chrome's "Load unpacked".
 set -euo pipefail
 cd "$(dirname "$0")"
-FILES=(manifest.json background.js lib.js sites.js tags.js options.js results.js tags.html options.html results.html style.css icon16.png icon32.png icon48.png icon128.png)
+FILES=(manifest.json background.js lib.js sites.js tags.js options.js results.js tags.html options.html results.html style.css icons/icon16.png icons/icon32.png icons/icon48.png icons/icon128.png)
 VERSION=$(node -p "require('./manifest.json').version")
 
 if [ -f custom/blocked-words.txt ]; then
@@ -14,8 +14,9 @@ fi
 
 pack() { # name, package suffix
   local out="dist/$1"
-  mkdir -p "$out"
-  cp "${FILES[@]}" "$out/"
+  rm -rf "$out"
+  mkdir -p "$out/icons"
+  for f in "${FILES[@]}"; do cp "$f" "$out/$f"; done
   if [ "$1" = custom ]; then
     cp custom/sites.js "$out/sites.js"
     node -e "const f='$out/manifest.json',m=JSON.parse(fs.readFileSync(f));m.name+=' (custom)';fs.writeFileSync(f,JSON.stringify(m,null,2)+'\n')"
