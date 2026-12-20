@@ -9,7 +9,7 @@ A browser extension for Chrome and Firefox that:
 
 Plain JavaScript, no dependencies. Unofficial: not affiliated with Immich or Scanly.
 
-![The upload window in front of a web page, with the page's images as thumbnails](screenshots/overview.png)
+![The upload window in front of a web page, with the page's images as thumbnails](screenshots/overview.jpeg)
 
 ## Features
 
