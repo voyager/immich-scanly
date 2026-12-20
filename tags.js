@@ -23,8 +23,8 @@ let warnedScan = false;
 let allTags = [];
 const shared = { text: '', tags: '' }; // the fields for all images without their own name or tags
 
-// Mac: Cmd+arrows switch images, so Option+arrows keep jumping between words. Elsewhere Ctrl+arrows
-// jump between words, so Alt+arrows switch images.
+// Mac: Cmd+arrows control the images, so Option+arrows keep jumping between words. Elsewhere
+// Ctrl+arrows jump between words, so Alt+arrows control the images.
 const IS_MAC = /mac/i.test(navigator.platform);
 const ALT = IS_MAC ? '⌥' : 'Alt+';
 
@@ -414,7 +414,7 @@ function renderFields() {
   $('hint').innerHTML = uploading ? '<b>Esc</b> stop (images already uploaded stay in Immich)'
     : `<b>Enter</b> ${retry ? 'try again' : n > 1 ? `upload ${n} images` : 'upload'} · <b>Tab</b> next field / complete tag`
       + (hasChoice(cur || {}) ? ` · <b>${ALT}1</b>/<b>${ALT}2</b> still/video` : '')
-      + (items.length > 1 ? ` · <b>${IS_MAC ? '⌘' : 'Alt+'}↑/↓</b> other image · <b>${IS_MAC ? '⇧⌘' : 'Shift+Alt+'}↑/↓</b> or drag to reorder · <b>${ALT}X</b> include/skip` : '')
+      + (items.length > 1 ? ` · <b>${IS_MAC ? '⌘' : 'Alt+'}↑/↓</b> other image · <b>${IS_MAC ? '⌘' : 'Alt+'}←/→</b> include/skip · <b>${IS_MAC ? '⇧⌘' : 'Shift+Alt+'}↑/↓</b> or drag to reorder` : '')
       + ' · <b>Esc</b> cancel (nothing is uploaded)';
   updateNamePreview();
 }
@@ -698,10 +698,16 @@ $('strip').addEventListener('wheel', (e) => { // a normal mouse wheel scrolls a 
 
 window.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') { e.preventDefault(); cancel(); return; }
-  const step = { ArrowLeft: -1, ArrowUp: -1, ArrowRight: 1, ArrowDown: 1 }[e.key];
-  if (step) {
+  if (/^Arrow/.test(e.key)) {
     const wanted = IS_MAC ? e.metaKey && !e.altKey : e.altKey && !e.metaKey;
     if (!wanted || e.ctrlKey || items.length < 2) return;
+    const step = { ArrowUp: -1, ArrowDown: 1 }[e.key];
+    if (!step) { // left/right: include or skip; with Shift they keep selecting text
+      if (e.shiftKey) return;
+      e.preventDefault();
+      if (cur && !e.repeat) toggle(cur);
+      return;
+    }
     e.preventDefault();
     if (!e.shiftKey) move(step);
     else if (cur) {
