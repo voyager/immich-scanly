@@ -291,6 +291,7 @@ function renderStrip() {
   const many = items.length > 1;
   $('stripBar').hidden = !many;
   if (!many) return;
+  fitWindow();
   const strip = $('strip');
   const chosen = items.filter(i => i.selected);
   items.forEach((it, i) => {
@@ -325,29 +326,35 @@ function reorder(it, to) {
   render();
 }
 
+const stripIsColumn = () => getComputedStyle($('strip')).flexDirection === 'column';
+
 let dragging = null; // the image being dragged
 let dragged = false; // the last press was a drag, so it shouldn't count as a click
 function startDrag(it, down) {
   dragged = false;
   if (uploading) return;
   const strip = $('strip');
-  let x = down.clientX, frame = 0;
+  const column = stripIsColumn();
+  const along = (e) => (column ? e.clientY : e.clientX);
+  let at = along(down), frame = 0;
   const place = () => {
     const first = strip.firstElementChild, second = first?.nextElementSibling;
     if (!second) return;
-    const pitch = second.offsetLeft - first.offsetLeft;
-    reorder(it, Math.floor((x - strip.getBoundingClientRect().left + strip.scrollLeft) / pitch));
+    const r = strip.getBoundingClientRect();
+    reorder(it, Math.floor(column
+      ? (at - r.top + strip.scrollTop) / (second.offsetTop - first.offsetTop)
+      : (at - r.left + strip.scrollLeft) / (second.offsetLeft - first.offsetLeft)));
   };
   const tick = () => { // scroll while the image is held near either end
     const r = strip.getBoundingClientRect();
-    const d = x < r.left + 40 ? -12 : x > r.right - 40 ? 12 : 0;
-    if (d) { strip.scrollLeft += d; place(); }
+    const d = at < (column ? r.top : r.left) + 40 ? -12 : at > (column ? r.bottom : r.right) - 40 ? 12 : 0;
+    if (d) { strip[column ? 'scrollTop' : 'scrollLeft'] += d; place(); }
     frame = requestAnimationFrame(tick);
   };
   const onMove = (e) => {
-    x = e.clientX;
+    at = along(e);
     if (!dragging) {
-      if (Math.abs(x - down.clientX) < 6) return;
+      if (Math.abs(at - along(down)) < 6) return;
       dragging = it; dragged = true;
       frame = requestAnimationFrame(tick);
       render();
@@ -407,7 +414,7 @@ function renderFields() {
   $('hint').innerHTML = uploading ? '<b>Esc</b> stop (images already uploaded stay in Immich)'
     : `<b>Enter</b> ${retry ? 'try again' : n > 1 ? `upload ${n} images` : 'upload'} · <b>Tab</b> next field / complete tag`
       + (hasChoice(cur || {}) ? ` · <b>${ALT}1</b>/<b>${ALT}2</b> still/video` : '')
-      + (items.length > 1 ? ` · <b>${IS_MAC ? '⌘' : 'Alt+'}←/→</b> other image · <b>${IS_MAC ? '⇧⌘' : 'Shift+Alt+'}←/→</b> or drag to reorder · <b>${ALT}X</b> include/skip` : '')
+      + (items.length > 1 ? ` · <b>${IS_MAC ? '⌘' : 'Alt+'}↑/↓</b> other image · <b>${IS_MAC ? '⇧⌘' : 'Shift+Alt+'}↑/↓</b> or drag to reorder · <b>${ALT}X</b> include/skip` : '')
       + ' · <b>Esc</b> cancel (nothing is uploaded)';
   updateNamePreview();
 }
@@ -425,32 +432,34 @@ function toggle(it, on = !it.selected) {
   render();
 }
 
-// ---------- Layout: portrait photos get the panel on the right, landscape ones at the bottom ----------
+// ---------- Layout: thumbnails on the left, picture in the middle, name and tags on the right ----------
+// (Narrow windows stack them instead; see the media query in style.css.)
 
-let sizedOnce = false;
 $('preview').addEventListener('load', (e) => sized(e.target.naturalWidth, e.target.naturalHeight));
 $('videoPreview').addEventListener('loadedmetadata', (e) => sized(e.target.videoWidth, e.target.videoHeight));
 function sized(w, h) {
   const m = cur && picked(cur);
   if (m && (m.objectUrl || m.url) && w) { m.w = w; m.h = h; $('fileinfo').textContent = describe(cur); }
-  layout(w, h);
+  if (w >= 300) fitWindow(w, h); // wait for the real image rather than its thumbnail
 }
 
-async function layout(natW, natH) {
-  const portrait = natH > natW * 1.05;
-  if (!sizedOnce || items.length < 2) { // don't rearrange the window while browsing thumbnails
-    document.body.classList.toggle('portrait', portrait);
-    document.body.classList.toggle('landscape', !portrait);
+// Sizes the window at most twice: to fit the first image, and to full size once there are several,
+// so nothing moves while going through pictures of different shapes.
+let fitted = null; // null -> 'single' -> 'full'
+async function fitWindow(natW, natH) {
+  const want = items.length > 1 ? 'full' : 'single';
+  if (fitted === want || fitted === 'full' || (want === 'single' && !natW)) return;
+  fitted = want;
+  const PANEL = 360, TITLE = 50; // side panel and window title bar, with padding
+  const maxW = Math.round(Math.min(screen.availWidth * 0.9, 1800)), maxH = Math.round(Math.min(screen.availHeight * 0.9, 1200));
+  let width = maxW, height = maxH;
+  if (want === 'single') {
+    const pic = Math.min((maxH - TITLE) * natW / natH, maxW - PANEL);
+    width = Math.round(Math.max(Math.min(800, maxW), pic + PANEL));
+    height = Math.round(Math.min(maxH, Math.max(620, pic * natH / natW + TITLE)));
   }
-  if (sizedOnce || natW < 300) return; // wait for the real image before resizing
-  sizedOnce = true;
   try {
     const win = await chrome.windows.getCurrent();
-    const maxW = Math.round(screen.availWidth * 0.9), maxH = Math.round(screen.availHeight * 0.9);
-    const ratio = natW / natH;
-    let width, height;
-    if (portrait) { height = maxH; width = Math.min(maxW, Math.max(760, Math.round((height - 60) * ratio) + 360)); }
-    else { width = Math.min(maxW, 1100); height = Math.min(maxH, Math.round((width - 40) / ratio) + 360); }
     // Grow around the window's own centre (keeps the cascade of several windows), within the screen.
     const sx = screen.availLeft || 0, sy = screen.availTop || 0;
     const cx = win.left + win.width / 2, cy = win.top + win.height / 2;
@@ -683,13 +692,13 @@ for (const [box, field, el] of [['ownName', 'text', nameInput], ['ownTags', 'tag
     if (e.target.checked) el.select();
   });
 }
-$('strip').addEventListener('wheel', (e) => { // a normal mouse wheel scrolls the strip sideways
-  if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) { $('strip').scrollLeft += e.deltaY; e.preventDefault(); }
+$('strip').addEventListener('wheel', (e) => { // a normal mouse wheel scrolls a horizontal strip sideways
+  if (!stripIsColumn() && Math.abs(e.deltaY) > Math.abs(e.deltaX)) { $('strip').scrollLeft += e.deltaY; e.preventDefault(); }
 }, { passive: false });
 
 window.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') { e.preventDefault(); cancel(); return; }
-  const step = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
+  const step = { ArrowLeft: -1, ArrowUp: -1, ArrowRight: 1, ArrowDown: 1 }[e.key];
   if (step) {
     const wanted = IS_MAC ? e.metaKey && !e.altKey : e.altKey && !e.metaKey;
     if (!wanted || e.ctrlKey || items.length < 2) return;

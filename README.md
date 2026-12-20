@@ -70,8 +70,8 @@ in the browser's extension storage, which your browser may sync between your dev
 |---|---|---|
 | Enter | Enter | Upload, or retry what failed |
 | Esc | Esc | Cancel |
-| ⌘ ← / → | Alt ← / → | Previous / next image |
-| ⇧⌘ ← / → | Shift+Alt ← / → | Move the image in the upload order |
+| ⌘ ↑ / ↓ (or ← / →) | Alt ↑ / ↓ (or ← / →) | Previous / next image |
+| ⇧⌘ ↑ / ↓ (or ← / →) | Shift+Alt ↑ / ↓ (or ← / →) | Move the image in the upload order |
 | ⌥X | Alt+X | Include or skip the image |
 | ⌥1 / ⌥2 | Alt+1 / Alt+2 | Still image / video |
 
