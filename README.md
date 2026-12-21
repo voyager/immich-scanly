@@ -23,6 +23,7 @@ Plain JavaScript, no dependencies. Unofficial: not affiliated with Immich or Sca
 - One name and set of tags for all images, or different ones per image. Suggests your existing Immich tags.
 - Drag thumbnails to set the upload order. Images are dated one second apart, so they stay in that order in Immich.
   Photos with a capture date (EXIF) keep that date.
+- Shows a link to the original file and the name it will get in Immich.
 - Optional: convert PNG and BMP to JPG, add uploads to an album, save the source page in the description.
 
 **Finding an image with Scanly**

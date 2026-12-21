@@ -29,7 +29,10 @@ html:has(.tagwin), .tagwin { height: 100%; }
 .tagwin #fileinfo { color: #aaa; font-size: 12px; margin-bottom: 10px; word-break: break-all; }
 .tagwin .field { position: relative; }
 .tagwin #nameInput { margin-bottom: 8px; }
-#namePreview { color: #9fb3ff; font-size: 12px; margin-top: 8px; overflow-wrap: anywhere; }
+#route { margin-top: 8px; font-size: 12px; overflow-wrap: anywhere; }
+#fileUrl { display: block; max-height: 7.3em; overflow-y: auto; color: #9fb3ff; }
+#routeArrow { color: #888; line-height: 1.3; }
+#namePreview { color: #eee; }
 .tagwin input { width: 100%; box-sizing: border-box; padding: 9px 10px; font: inherit; border-radius: 6px; border: 1px solid #555; background: #111; color: #eee; }
 .tagwin input:focus { outline: 2px solid #4250af; border-color: #4250af; }
 #suggest { list-style: none; margin: 2px 0 0; padding: 0; border-radius: 6px; overflow: hidden; background: #111; z-index: 2; }

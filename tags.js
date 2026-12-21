@@ -458,8 +458,9 @@ async function fitWindow(natW, natH) {
     width = Math.round(Math.max(Math.min(800, maxW), pic + PANEL));
     height = Math.round(Math.min(maxH, Math.max(620, pic * natH / natW + TITLE)));
   }
+  let win;
   try {
-    const win = await chrome.windows.getCurrent();
+    win = await chrome.windows.getCurrent();
     // Grow around the window's own centre (keeps the cascade of several windows), within the screen.
     const sx = screen.availLeft || 0, sy = screen.availTop || 0;
     const cx = win.left + win.width / 2, cy = win.top + win.height / 2;
@@ -469,7 +470,9 @@ async function fitWindow(natW, natH) {
       left: Math.round(clamp(cx - width / 2, sx, sx + screen.availWidth - width)),
       top: Math.round(clamp(cy - height / 2, sy, sy + screen.availHeight - height)),
     });
-  } catch (e) { console.warn('Could not resize the upload window:', e); }
+  } catch { // Chrome refuses positions that are partly off-screen; then only change the size
+    if (win) await chrome.windows.update(win.id, { width, height }).catch((e) => console.warn('Could not resize the upload window:', e));
+  }
 }
 
 // ---------- Name + tags ----------
@@ -496,16 +499,38 @@ function buildName(text, tags, originalName, stamp) {
   return parts.join(' ').replace(/[\\/:*?"<>|\x00-\x1f]+/g, '-').replace(/\s+/g, ' ').trim().slice(0, 200) + ext;
 }
 
+// Where the file comes from, and the name it will get in Immich.
 function updateNamePreview() {
   const text = nameInput.value.trim(), tags = splitTags(input.value);
   const m = cur && picked(cur);
-  const out = $('namePreview');
-  if (!cur || cur.status === 'done') { out.textContent = ''; return; }
-  if (!m?.filename) { out.textContent = '→ file name and format appear once the image has downloaded'; return; }
-  out.textContent = text || tags.length
-    ? `→ ${buildName(text, tags, m.filename, String(Math.floor(Date.now() / 1000)))}`
-    : `→ ${m.filename} (original name)`;
+  const link = $('fileUrl'), out = $('namePreview');
+  const url = /^https?:/i.test(m?.url || '') ? m.url : null; // images embedded in the page have no address
+  link.hidden = !url;
+  if (url && link.getAttribute('href') !== url) { link.href = url; link.textContent = url; }
+  if (!url) link.removeAttribute('href');
+  if (!cur || cur.status === 'done') out.textContent = ''; // the saved name is in the status line
+  else if (!m?.filename) out.textContent = 'File address and name appear once the image has downloaded';
+  else {
+    out.textContent = text || tags.length
+      ? buildName(text, tags, m.filename, cur.stamp || String(Math.floor(Date.now() / 1000)))
+      : `${m.filename} (original name)`;
+  }
+  $('routeArrow').hidden = !url || !out.textContent;
 }
+
+// Opens the file in the browser window the image came from; this window stays open. Cmd/Ctrl+click
+// and middle-click open it in the background, and right-click works as on any link.
+async function openFile(e) {
+  const url = $('fileUrl').href;
+  if (!url || e.button === 2) return;
+  e.preventDefault();
+  const active = !(e.metaKey || e.ctrlKey || e.button === 1);
+  const windowId = target.tabId != null ? (await chrome.tabs.get(target.tabId).catch(() => null))?.windowId : undefined;
+  await chrome.tabs.create({ url, active, windowId });
+  if (active && windowId != null) chrome.windows.update(windowId, { focused: true }).catch(() => {});
+}
+$('fileUrl').addEventListener('click', openFile);
+$('fileUrl').addEventListener('auxclick', openFile);
 
 function renderSuggestions() {
   // Only suggest while a word is being typed (not after a trailing space) and the field has focus.

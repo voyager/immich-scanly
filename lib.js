@@ -216,7 +216,7 @@ export async function fetchWebImage(srcUrl, tabId, frameId, accept = looksLikeIm
     const res = await fetch(srcUrl, { credentials: 'omit' });
     if (res.ok) {
       const blob = await res.blob();
-      if (accept(blob, srcUrl)) return { blob, filename: await realFilename(srcUrl, blob) };
+      if (accept(blob, srcUrl)) return { blob, filename: await realFilename(srcUrl, blob), url: srcUrl };
     }
   } catch {}
   if (tabId == null) throw new Error(`Could not download ${srcUrl}`);
@@ -236,7 +236,7 @@ export async function fetchWebImage(srcUrl, tabId, frameId, accept = looksLikeIm
   if (!result || result.error) throw new Error(`Could not download: ${result?.error || 'unknown error'}`);
   const blob = await (await fetch(result.data)).blob();
   if (!accept(blob, srcUrl)) throw new Error(`Unexpected file type (${blob.type || 'unknown'}): ${srcUrl}`);
-  return { blob, filename: await realFilename(srcUrl, blob) };
+  return { blob, filename: await realFilename(srcUrl, blob), url: srcUrl };
 }
 
 export function looksLikeVideo(blob, url = '') {
