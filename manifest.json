@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Immich Saver + Scanly",
-  "version": "0.21.0",
+  "version": "0.21.1",
   "description": "Save web images to your Immich server, and find your Immich photos on the web with Scanly's reverse image search.",
   "minimum_chrome_version": "121",
   "browser_specific_settings": {
@@ -15,7 +15,7 @@
     "storage",
     "scripting",
     "notifications",
-    "tabs"
+    "tabs", "declarativeNetRequestWithHostAccess"
   ],
   "host_permissions": [
     "http://*/*",

@@ -88,14 +88,38 @@ async function sha1Hex(buf) {
   return [...d].map(b => b.toString(16).padStart(2, '0')).join('');
 }
 
+// When the browser is also logged in to Immich's web page, its login cookie would go along with our
+// requests, and Immich 4 checks that login before the API key and rejects it as cross-origin (HTTP 403
+// "Cross-origin request blocked"). fetch() leaves cookies out with credentials: 'omit', but Chrome's
+// XMLHttpRequest in extension pages always sends them, so a session rule strips the Cookie header
+// from this extension's own requests to the server. Other tabs and the Immich web page are untouched.
+async function dropImmichCookies(serverUrl) {
+  const dnr = globalThis.chrome?.declarativeNetRequest;
+  if (!dnr?.updateSessionRules) return;
+  try {
+    const { host } = new URL(serverUrl);
+    await dnr.updateSessionRules({
+      removeRuleIds: [1],
+      addRules: [{
+        id: 1,
+        priority: 1,
+        action: { type: 'modifyHeaders', requestHeaders: [{ header: 'cookie', operation: 'remove' }] },
+        condition: { requestDomains: [host.replace(/:\d+$/, '').replace(/^\[|\]$/g, '')], initiatorDomains: [chrome.runtime.id], resourceTypes: ['xmlhttprequest'] },
+      }],
+    });
+  } catch (e) { console.warn('Could not set the cookie rule:', e); }
+}
+
 // POST /api/assets with upload progress. XMLHttpRequest reports progress but only exists in pages
 // (Firefox's background page, extension windows); Chrome's service worker falls back to fetch.
 async function postAsset(settings, body, checksum, onProgress) {
+  await dropImmichCookies(settings.serverUrl);
   if (!onProgress || typeof XMLHttpRequest === 'undefined') {
     return immichJson(settings, '/assets', { method: 'POST', body, headers: { 'x-immich-checksum': checksum } });
   }
   return new Promise((resolve, reject) => {
-    const xhr = new XMLHttpRequest();
+    // mozAnon: Firefox sends no cookies (see dropImmichCookies). Chrome ignores it.
+    const xhr = new XMLHttpRequest({ mozAnon: true });
     xhr.open('POST', `${settings.serverUrl}/api/assets`);
     xhr.setRequestHeader('x-api-key', settings.apiKey);
     xhr.setRequestHeader('x-immich-checksum', checksum);
